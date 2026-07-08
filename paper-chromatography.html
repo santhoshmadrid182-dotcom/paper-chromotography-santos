@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paper Chromatography — The Rising Front</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F3EEE1;
+    --paper-dim:#E7E0CC;
+    --ink:#0D1815;
+    --ink-soft:#152420;
+    --ink-card:#1B2B26;
+    --violet:#8467D6;
+    --teal:#39B8AE;
+    --amber:#E8A33D;
+    --crimson:#D25C51;
+    --muted:#93A8A0;
+    --glass-border: rgba(243,238,225,0.22);
+    --glass-fill: rgba(243,238,225,0.06);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--paper);
+    font-family:'Inter', sans-serif;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:var(--violet); color:var(--paper); }
+
+  h1,h2,h3{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--muted);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:22px; height:1px;
+    background:var(--muted);
+    display:inline-block;
+  }
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+
+  section, header.hero{
+    position:relative;
+    padding:120px 8vw;
+    max-width:1280px;
+    margin:0 auto;
+  }
+  a{ color:inherit; }
+
+  /* ---------- Ambient background canvas ---------- */
+  #bgCanvas{
+    position:fixed; inset:0;
+    width:100%; height:100%;
+    z-index:0;
+    opacity:0.55;
+    pointer-events:none;
+  }
+
+  /* ---------- Liquid glass tabs ---------- */
+  .tabs-wrap{
+    position:fixed;
+    top:22px; left:50%;
+    transform:translateX(-50%);
+    z-index:100;
+    display:flex;
+    padding:6px;
+    gap:2px;
+    border-radius:999px;
+    background:var(--glass-fill);
+    border:1px solid var(--glass-border);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.15);
+  }
+  .tabs-wrap::before{
+    content:"";
+    position:absolute; inset:0;
+    border-radius:999px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0) 55%);
+    pointer-events:none;
+  }
+  .tab-blob{
+    position:absolute;
+    top:6px; bottom:6px;
+    border-radius:999px;
+    background:linear-gradient(160deg, rgba(132,103,214,0.55), rgba(57,184,174,0.4));
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.4), 0 4px 18px rgba(132,103,214,0.35);
+    transition: transform 0.55s cubic-bezier(.22,1,.36,1), width 0.55s cubic-bezier(.22,1,.36,1);
+    z-index:0;
+  }
+  .tab-btn{
+    position:relative;
+    z-index:1;
+    border:none;
+    background:transparent;
+    color:var(--paper);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.04em;
+    padding:10px 16px;
+    border-radius:999px;
+    cursor:pointer;
+    white-space:nowrap;
+    opacity:0.72;
+    transition:opacity 0.3s ease;
+  }
+  .tab-btn:hover{ opacity:1; }
+  .tab-btn.active{ opacity:1; }
+
+  @media (max-width: 880px){
+    .tabs-wrap{ display:none; }
+  }
+
+  /* ---------- Hero ---------- */
+  header.hero{
+    min-height:100vh;
+    display:grid;
+    grid-template-columns:1.1fr 0.9fr;
+    align-items:center;
+    gap:40px;
+    padding-top:160px;
+    z-index:1;
+  }
+  .hero-copy .eyebrow{ margin-bottom:22px; }
+  .hero-copy h1{
+    font-size:clamp(2.6rem, 5.4vw, 4.6rem);
+    line-height:1.02;
+  }
+  .hero-copy h1 em{
+    font-style:italic;
+    background:linear-gradient(90deg, var(--violet), var(--teal), var(--amber), var(--crimson));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .hero-copy p{
+    max-width:46ch;
+    color:var(--muted);
+    font-size:1.05rem;
+    line-height:1.65;
+    margin-top:22px;
+  }
+  .hero-cta{
+    margin-top:34px;
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+  .btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.78rem;
+    letter-spacing:0.03em;
+    padding:13px 22px;
+    border-radius:999px;
+    border:1px solid var(--glass-border);
+    cursor:pointer;
+    background:var(--glass-fill);
+    color:var(--paper);
+    backdrop-filter:blur(10px);
+    transition:transform 0.25s ease, background 0.25s ease;
+  }
+  .btn.primary{
+    background:linear-gradient(120deg, var(--violet), var(--teal));
+    border:none;
+    color:#0D1815;
+    font-weight:600;
+  }
+  .btn:hover{ transform:translateY(-2px); }
+
+  /* ---------- 3D chromatography rig (hero signature) ---------- */
+  .rig{
+    perspective:1400px;
+    height:520px;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+  }
+  .rig-scene{
+    position:relative;
+    width:280px;
+    height:460px;
+    transform-style:preserve-3d;
+    animation: rigTurn 16s ease-in-out infinite;
+  }
+  @keyframes rigTurn{
+    0%,100%{ transform: rotateY(-16deg) rotateX(4deg); }
+    50%{ transform: rotateY(14deg) rotateX(1deg); }
+  }
+  .jar{
+    position:absolute;
+    left:50%; bottom:0;
+    width:220px; height:300px;
+    transform:translateX(-50%) translateZ(0px);
+    transform-style:preserve-3d;
+  }
+  .jar-face{
+    position:absolute; inset:0;
+    border-radius:14px;
+    border:1px solid rgba(243,238,225,0.35);
+    background:linear-gradient(160deg, rgba(243,238,225,0.10), rgba(243,238,225,0.02));
+    backdrop-filter:blur(2px);
+  }
+  .jar-face.front{ transform:translateZ(60px); }
+  .jar-face.back{ transform:translateZ(-60px); }
+  .jar-face.left{ width:120px; transform:rotateY(90deg) translateZ(60px); left:50%; margin-left:-60px;}
+  .jar-face.right{ width:120px; transform:rotateY(90deg) translateZ(160px); left:50%; margin-left:-60px;}
+  .solvent{
+    position:absolute;
+    left:6px; right:6px; bottom:6px;
+    height:34px;
+    border-radius:0 0 12px 12px;
+    background:linear-gradient(180deg, rgba(232,163,61,0.35), rgba(232,163,61,0.55));
+    transform:translateZ(61px);
+  }
+  .strip{
+    position:absolute;
+    left:50%; bottom:22px;
+    width:46px; height:250px;
+    margin-left:-23px;
+    transform:translateZ(80px);
+    background:linear-gradient(180deg, var(--paper), var(--paper-dim));
+    border-radius:3px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.45);
+    overflow:hidden;
+  }
+  .strip .baseline{
+    position:absolute; left:8%; right:8%; bottom:38px;
+    height:2px; background:rgba(20,20,20,0.5);
+  }
+  .strip .front{
+    position:absolute; left:0; right:0; bottom:38px;
+    height:2px; background:rgba(57,184,174,0.9);
+    animation: frontRise 6s ease-in-out infinite;
+  }
+  .strip .band{
+    position:absolute; left:16%; right:16%;
+    height:9px; border-radius:50%;
+    filter:blur(0.3px);
+  }
+  .band.b1{ background:var(--crimson); bottom:42px; animation: bandRise1 6s ease-in-out infinite; }
+  .band.b2{ background:var(--amber); bottom:42px; animation: bandRise2 6s ease-in-out infinite; }
+  .band.b3{ background:var(--teal); bottom:42px; animation: bandRise3 6s ease-in-out infinite; }
+  .band.b4{ background:var(--violet); bottom:42px; animation: bandRise4 6s ease-in-out infinite; }
+
+  @keyframes frontRise{ 0%{ bottom:38px;} 55%{ bottom:210px;} 100%{ bottom:210px;} }
+  @keyframes bandRise1{ 0%{ bottom:42px;} 55%{ bottom:90px;} 100%{ bottom:90px;} }
+  @keyframes bandRise2{ 0%{ bottom:42px;} 55%{ bottom:120px;} 100%{ bottom:120px;} }
+  @keyframes bandRise3{ 0%{ bottom:42px;} 55%{ bottom:160px;} 100%{ bottom:160px;} }
+  @keyframes bandRise4{ 0%{ bottom:42px;} 55%{ bottom:190px;} 100%{ bottom:190px;} }
+
+  .clip{
+    position:absolute; left:50%; top:158px;
+    width:64px; height:14px; margin-left:-32px;
+    background:linear-gradient(90deg,#6b6b6b,#c9c9c9,#6b6b6b);
+    border-radius:3px;
+    transform:translateZ(84px);
+    box-shadow:0 4px 10px rgba(0,0,0,0.5);
+  }
+
+  .molecule{
+    position:absolute;
+    border-radius:50%;
+    opacity:0.7;
+    animation: drift 10s ease-in-out infinite;
+  }
+  @keyframes drift{
+    0%,100%{ transform:translateZ(10px) translateY(0px); }
+    50%{ transform:translateZ(60px) translateY(-14px); }
+  }
+
+  @media (max-width: 880px){
+    header.hero{ grid-template-columns:1fr; padding-top:130px; }
+    .rig{ height:380px; }
+  }
+
+  /* ---------- generic section styling ---------- */
+  .section-head{ max-width:640px; margin-bottom:56px; }
+  .section-head h2{ font-size:clamp(1.8rem, 3.4vw, 2.6rem); margin-top:14px; }
+  .section-head p{ color:var(--muted); margin-top:16px; line-height:1.7; }
+
+  .glass-card{
+    background:var(--glass-fill);
+    border:1px solid var(--glass-border);
+    border-radius:20px;
+    backdrop-filter:blur(14px) saturate(140%);
+    -webkit-backdrop-filter:blur(14px) saturate(140%);
+    padding:28px;
+    position:relative;
+  }
+  .glass-card::before{
+    content:"";
+    position:absolute; inset:0;
+    border-radius:20px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0) 40%);
+    pointer-events:none;
+  }
+
+  /* ---------- Principle ---------- */
+  #principle .grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:32px;
+    align-items:center;
+  }
+  .rf-box{ text-align:center; }
+  .rf-formula{
+    font-size:1.6rem;
+    padding:26px 10px;
+  }
+  .rf-formula .frac{
+    display:inline-block;
+    vertical-align:middle;
+    text-align:center;
+    margin:0 8px;
+  }
+  .rf-formula .frac .top{ border-bottom:1px solid var(--paper); padding:0 6px 6px; }
+  .rf-formula .frac .bot{ padding:6px 6px 0; color:var(--muted); font-size:0.85em;}
+  .rf-note{ color:var(--muted); font-size:0.85rem; margin-top:6px; }
+
+  /* ---------- Procedure ---------- */
+  .steps{
+    display:flex;
+    flex-direction:column;
+    gap:0;
+    counter-reset:step;
+  }
+  .step{
+    display:grid;
+    grid-template-columns:64px 1fr;
+    gap:22px;
+    padding:26px 0;
+    border-top:1px solid rgba(243,238,225,0.12);
+  }
+  .step:last-child{ border-bottom:1px solid rgba(243,238,225,0.12); }
+  .step-num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.9rem;
+    color:var(--teal);
+  }
+  .step h3{ font-size:1.15rem; font-weight:600; }
+  .step p{ color:var(--muted); margin-top:8px; line-height:1.65; max-width:60ch; }
+
+  /* ---------- Types: 3D flip cards ---------- */
+  #types .type-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+    gap:26px;
+  }
+  .flip{
+    perspective:1200px;
+    height:220px;
+  }
+  .flip-inner{
+    position:relative;
+    width:100%; height:100%;
+    transform-style:preserve-3d;
+    transition:transform 0.8s cubic-bezier(.22,1,.36,1);
+  }
+  .flip:hover .flip-inner{ transform:rotateY(180deg); }
+  .flip-face{
+    position:absolute; inset:0;
+    border-radius:18px;
+    backface-visibility:hidden;
+    padding:24px;
+    display:flex; flex-direction:column; justify-content:center;
+    border:1px solid var(--glass-border);
+  }
+  .flip-front{
+    background:var(--ink-card);
+  }
+  .flip-front .tag{ font-family:'IBM Plex Mono', monospace; font-size:0.7rem; color:var(--muted); }
+  .flip-front h3{ font-size:1.3rem; margin-top:10px; }
+  .flip-back{
+    transform:rotateY(180deg);
+    background:linear-gradient(150deg, rgba(132,103,214,0.28), rgba(57,184,174,0.22));
+  }
+  .flip-back p{ font-size:0.9rem; line-height:1.6; color:var(--paper); }
+
+  /* ---------- Lab (interactive) ---------- */
+  #lab .lab-wrap{
+    display:grid;
+    grid-template-columns:280px 1fr;
+    gap:40px;
+  }
+  .sample-list{ display:flex; flex-direction:column; gap:10px; }
+  .sample-btn{
+    text-align:left;
+    padding:14px 16px;
+    border-radius:14px;
+    border:1px solid var(--glass-border);
+    background:var(--glass-fill);
+    color:var(--paper);
+    font-family:'Inter', sans-serif;
+    font-size:0.9rem;
+    cursor:pointer;
+  }
+  .sample-btn.active{
+    background:linear-gradient(120deg, rgba(132,103,214,0.4), rgba(57,184,174,0.3));
+    border-color:transparent;
+  }
+  .run-btn{ margin-top:6px; }
+  .lab-stage{
+    display:flex;
+    gap:40px;
+    align-items:flex-end;
+  }
+  .lab-jar{
+    position:relative;
+    width:110px; height:340px;
+    border:1px solid rgba(243,238,225,0.3);
+    border-radius:10px;
+    background:linear-gradient(160deg, rgba(243,238,225,0.06), rgba(243,238,225,0.01));
+  }
+  .lab-solvent{
+    position:absolute; left:4px; right:4px; bottom:4px; height:18px;
+    background:rgba(232,163,61,0.4);
+    border-radius:0 0 8px 8px;
+  }
+  .lab-strip{
+    position:absolute; left:50%; bottom:12px; width:34px; height:300px;
+    margin-left:-17px;
+    background:linear-gradient(180deg, var(--paper), var(--paper-dim));
+    border-radius:2px;
+  }
+  .lab-strip .lab-baseline{
+    position:absolute; left:10%; right:10%; bottom:30px; height:2px; background:rgba(20,20,20,0.55);
+  }
+  .lab-strip .lab-front{
+    position:absolute; left:0; right:0; bottom:30px; height:2px;
+    background:rgba(57,184,174,0.85);
+    transition:bottom 3.2s cubic-bezier(.4,0,.2,1);
+  }
+  .lab-strip .lab-band{
+    position:absolute; left:14%; right:14%; height:8px; border-radius:50%;
+    bottom:34px;
+    transition:bottom 3.2s cubic-bezier(.4,0,.2,1);
+  }
+  .lab-readout{
+    flex:1;
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .readout-row{
+    display:grid;
+    grid-template-columns:16px 1fr 70px;
+    align-items:center;
+    gap:12px;
+    padding:10px 14px;
+    border-radius:12px;
+    background:var(--glass-fill);
+    border:1px solid var(--glass-border);
+  }
+  .readout-dot{ width:12px; height:12px; border-radius:50%; }
+  .readout-label{ font-size:0.85rem; color:var(--paper); }
+  .readout-val{ font-family:'IBM Plex Mono', monospace; font-size:0.8rem; color:var(--teal); text-align:right; }
+
+  @media (max-width: 880px){
+    #lab .lab-wrap{ grid-template-columns:1fr; }
+    .lab-stage{ flex-wrap:wrap; }
+  }
+
+  /* ---------- Applications ---------- */
+  #applications .app-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+    gap:22px;
+  }
+  .app-card{ padding:26px; }
+  .app-card .num{ font-family:'IBM Plex Mono', monospace; color:var(--muted); font-size:0.78rem; }
+  .app-card h3{ font-size:1.1rem; margin-top:12px; }
+  .app-card p{ color:var(--muted); font-size:0.88rem; margin-top:10px; line-height:1.6; }
+
+  /* ---------- Developer section ---------- */
+  #developer{
+    text-align:center;
+  }
+  .dev-card{
+    max-width:560px;
+    margin:0 auto;
+    padding:52px 40px;
+    text-align:center;
+  }
+  .dev-avatar{
+    width:78px; height:78px;
+    margin:0 auto 22px;
+    border-radius:50%;
+    background:conic-gradient(from 120deg, var(--violet), var(--teal), var(--amber), var(--crimson), var(--violet));
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces', serif;
+    font-size:1.6rem;
+    color:var(--ink);
+    box-shadow:0 0 0 6px rgba(243,238,225,0.06);
+  }
+  .dev-name{
+    font-size:1.6rem;
+    letter-spacing:0.02em;
+  }
+  .dev-role{
+    margin-top:8px;
+    color:var(--muted);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.78rem;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+  }
+  .dev-note{
+    margin-top:20px;
+    color:var(--muted);
+    font-size:0.92rem;
+    line-height:1.6;
+  }
+
+  footer{
+    text-align:center;
+    padding:40px 8vw 60px;
+    color:var(--muted);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.06em;
+  }
+
+  @media (max-width:880px){
+    #principle .grid{ grid-template-columns:1fr; }
+    section, header.hero{ padding:90px 6vw; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<nav class="tabs-wrap" id="tabsWrap">
+  <div class="tab-blob" id="tabBlob"></div>
+  <button class="tab-btn" data-target="intro">Intro</button>
+  <button class="tab-btn" data-target="principle">Principle</button>
+  <button class="tab-btn" data-target="procedure">Procedure</button>
+  <button class="tab-btn" data-target="types">Types</button>
+  <button class="tab-btn" data-target="lab">Try it</button>
+  <button class="tab-btn" data-target="applications">Uses</button>
+  <button class="tab-btn" data-target="developer">Developer</button>
+</nav>
+
+<header class="hero" id="intro">
+  <div class="hero-copy">
+    <div class="eyebrow">CHEM · SEPARATION TECHNIQUE</div>
+    <h1>Every mixture<br><em>tells on itself</em><br>on a strip of paper.</h1>
+    <p>Paper chromatography separates the components of a mixture by how far each one travels up a wet strip of paper — a slow race between solubility and adhesion that reveals what a single drop is really made of.</p>
+    <div class="hero-cta">
+      <button class="btn primary" onclick="document.getElementById('lab').scrollIntoView({behavior:'smooth'})">Run the simulation</button>
+      <button class="btn" onclick="document.getElementById('principle').scrollIntoView({behavior:'smooth'})">How it works</button>
+    </div>
+  </div>
+
+  <div class="rig">
+    <div class="rig-scene">
+      <div class="jar">
+        <div class="jar-face front"></div>
+        <div class="jar-face back"></div>
+        <div class="jar-face left"></div>
+        <div class="jar-face right"></div>
+        <div class="solvent"></div>
+        <div class="clip"></div>
+        <div class="strip">
+          <div class="baseline"></div>
+          <div class="front"></div>
+          <div class="band b1"></div>
+          <div class="band b2"></div>
+          <div class="band b3"></div>
+          <div class="band b4"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="principle">
+  <div class="section-head">
+    <div class="eyebrow">The Principle</div>
+    <h2>Capillary action does the lifting. Chemistry decides the order.</h2>
+    <p>The paper is the stationary phase; the solvent is the mobile phase. As solvent creeps upward through the paper's fibres, it drags dissolved components along with it — but each component keeps splitting its time between clinging to the paper and dissolving into the moving solvent. Components that prefer the solvent race ahead. Components that prefer the paper lag behind.</p>
+  </div>
+  <div class="grid">
+    <div class="glass-card">
+      <div class="eyebrow">Why bands separate</div>
+      <p style="color:var(--muted); margin-top:14px; line-height:1.7;">Two properties decide a component's speed: its <strong style="color:var(--paper)">solubility</strong> in the solvent, and its <strong style="color:var(--paper)">adsorption</strong> onto the cellulose fibres. A pigment that dissolves easily and clings weakly rides the solvent front closely. A pigment that dissolves poorly and clings tightly barely leaves the baseline.</p>
+      <p style="color:var(--muted); margin-top:14px; line-height:1.7;">Because this balance is unique to each substance, the pattern of bands acts almost like a fingerprint — reproducible under the same paper and solvent.</p>
+    </div>
+    <div class="glass-card rf-box">
+      <div class="eyebrow">Retention factor</div>
+      <div class="rf-formula mono">
+        R<sub>f</sub> = <span class="frac"><span class="top">distance travelled by solute</span><span class="bot">distance travelled by solvent front</span></span>
+      </div>
+      <div class="rf-note">Always between 0 and 1 — measured from the baseline, right after the run.</div>
+    </div>
+  </div>
+</section>
+
+<section id="procedure">
+  <div class="section-head">
+    <div class="eyebrow">The Procedure</div>
+    <h2>A run happens in exactly six moves.</h2>
+    <p>Order matters here — each step sets up a condition the next one depends on, so this is a real sequence, not just a list.</p>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num mono">01</div>
+      <div>
+        <h3>Draw the baseline in pencil</h3>
+        <p>A faint line is drawn about 2 cm from the bottom edge of the filter paper. Pencil is used deliberately — unlike ink, graphite won't dissolve and travel with the solvent, so it never contaminates the result.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num mono">02</div>
+      <div>
+        <h3>Spot the sample</h3>
+        <p>A small, concentrated dot of the mixture is placed on the baseline with a capillary tube, left to dry, and reapplied two or three times so there's enough material to see once it spreads.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num mono">03</div>
+      <div>
+        <h3>Prepare the developing chamber</h3>
+        <p>A shallow layer of solvent goes into the jar — shallow enough that the level stays below where the baseline will sit, so the spot itself is never submerged.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num mono">04</div>
+      <div>
+        <h3>Lower the paper and seal the jar</h3>
+        <p>The strip is hung so only its bottom edge touches the solvent. The jar is covered, keeping the atmosphere saturated so the solvent front rises evenly instead of drying out unevenly.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num mono">05</div>
+      <div>
+        <h3>Let it develop</h3>
+        <p>Capillary action pulls the solvent upward. Components separate into distinct bands as the front climbs, at a pace that depends on paper, solvent, and temperature.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num mono">06</div>
+      <div>
+        <h3>Mark the front, dry, and measure</h3>
+        <p>The paper is lifted just before the solvent reaches the top edge, the front is marked immediately in pencil, and once dry, distances are measured to calculate each band's R<sub>f</sub>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="types">
+  <div class="section-head">
+    <div class="eyebrow">Variations</div>
+    <h2>Four ways to run the same idea.</h2>
+    <p>Hover a card to flip it — the technique changes, the underlying physics doesn't.</p>
+  </div>
+  <div class="type-grid">
+    <div class="flip">
+      <div class="flip-inner">
+        <div class="flip-face flip-front">
+          <div class="tag mono">ASCENDING</div>
+          <h3>Rising strip</h3>
+        </div>
+        <div class="flip-face flip-back">
+          <p>The classic setup: the paper hangs vertically and solvent climbs upward against gravity by capillary action alone. Simple, common in school labs.</p>
+        </div>
+      </div>
+    </div>
+    <div class="flip">
+      <div class="flip-inner">
+        <div class="flip-face flip-front">
+          <div class="tag mono">DESCENDING</div>
+          <h3>Falling front</h3>
+        </div>
+        <div class="flip-face flip-back">
+          <p>Solvent is fed from a trough at the top and travels downward, assisted by gravity. It runs faster and suits components that need a longer separation path.</p>
+        </div>
+      </div>
+    </div>
+    <div class="flip">
+      <div class="flip-inner">
+        <div class="flip-face flip-front">
+          <div class="tag mono">RADIAL</div>
+          <h3>Circular</h3>
+        </div>
+        <div class="flip-face flip-back">
+          <p>A flat paper disc with the sample at its centre; solvent spreads outward in rings. Components appear as concentric circles instead of parallel bands.</p>
+        </div>
+      </div>
+    </div>
+    <div class="flip">
+      <div class="flip-inner">
+        <div class="flip-face flip-front">
+          <div class="tag mono">2-DIMENSIONAL</div>
+          <h3>Two solvents</h3>
+        </div>
+        <div class="flip-face flip-back">
+          <p>The paper is developed once, rotated 90°, then developed again in a second solvent — separating complex mixtures that overlap in a single run.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="lab">
+  <div class="section-head">
+    <div class="eyebrow">Interactive · Try it</div>
+    <h2>Pick a mixture. Watch it separate.</h2>
+    <p>This is a simplified model of real relative Rf behaviour for each mixture — enough to see the logic, not a substitute for the wet-lab version.</p>
+  </div>
+  <div class="lab-wrap">
+    <div>
+      <div class="sample-list" id="sampleList">
+        <button class="sample-btn active" data-sample="ink">Black fountain ink</button>
+        <button class="sample-btn" data-sample="leaf">Spinach leaf extract</button>
+        <button class="sample-btn" data-sample="marker">Felt-tip marker dye</button>
+      </div>
+      <button class="btn primary run-btn" id="runBtn" style="width:100%; margin-top:16px;">Run experiment</button>
+    </div>
+    <div class="glass-card">
+      <div class="lab-stage">
+        <div class="lab-jar">
+          <div class="lab-solvent"></div>
+          <div class="lab-strip" id="labStrip">
+            <div class="lab-baseline"></div>
+            <div class="lab-front" id="labFront"></div>
+          </div>
+        </div>
+        <div class="lab-readout" id="labReadout"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="applications">
+  <div class="section-head">
+    <div class="eyebrow">Where it's used</div>
+    <h2>A century-old technique still doing real work.</h2>
+  </div>
+  <div class="app-grid">
+    <div class="app-card glass-card">
+      <div class="num mono">A</div>
+      <h3>Forensic ink analysis</h3>
+      <p>Comparing ink chromatograms can reveal whether a document was written with one pen or altered with another.</p>
+    </div>
+    <div class="app-card glass-card">
+      <div class="num mono">B</div>
+      <h3>Food dye testing</h3>
+      <p>Checking that colourants in food and drink match what's declared on the label, and screening for banned dyes.</p>
+    </div>
+    <div class="app-card glass-card">
+      <div class="num mono">C</div>
+      <h3>Pharmaceutical purity</h3>
+      <p>A quick way to check whether a drug sample contains unexpected by-products before more precise instruments are used.</p>
+    </div>
+    <div class="app-card glass-card">
+      <div class="num mono">D</div>
+      <h3>Plant pigment studies</h3>
+      <p>Separating chlorophylls, xanthophylls and carotenes from leaf extract to study how plants capture light.</p>
+    </div>
+    <div class="app-card glass-card">
+      <div class="num mono">E</div>
+      <h3>Amino acid identification</h3>
+      <p>Early biochemistry relied on paper chromatography to identify the building blocks of proteins from a single sample.</p>
+    </div>
+    <div class="app-card glass-card">
+      <div class="num mono">F</div>
+      <h3>Classroom chemistry</h3>
+      <p>Cheap, visual, and needing no special equipment — it's often the first real separation technique a student ever runs.</p>
+    </div>
+  </div>
+</section>
+
+<section id="developer">
+  <div class="section-head" style="margin:0 auto 40px; text-align:center;">
+    <div class="eyebrow" style="justify-content:center;">Behind this page</div>
+    <h2>Developer</h2>
+  </div>
+  <div class="glass-card dev-card">
+    <div class="dev-avatar">S</div>
+    <div class="dev-name">SANTHOSH</div>
+    <div class="dev-role">Designed &amp; Built This Page</div>
+    <p class="dev-note">This site was built as a single self-contained page — 3D CSS scenes, a glass-styled tab bar, and a small interactive chromatography model, all put together by hand.</p>
+  </div>
+</section>
+
+<footer>
+  © <span id="year"></span> PAPER CHROMATOGRAPHY · BUILT BY SANTHOSH
+</footer>
+
+<script>
+  // ---------- Footer year ----------
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // ---------- Ambient molecule background ----------
+  const canvas = document.getElementById('bgCanvas');
+  const ctx = canvas.getContext('2d');
+  let w, h, particles;
+  const colors = ['#8467D6', '#39B8AE', '#E8A33D', '#D25C51'];
+
+  function resize(){
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+  function makeParticles(){
+    const count = Math.min(60, Math.floor((w*h)/26000));
+    particles = Array.from({length: count}, () => ({
+      x: Math.random()*w,
+      y: Math.random()*h,
+      r: 1 + Math.random()*2.2,
+      vx: (Math.random()-0.5)*0.15,
+      vy: (Math.random()-0.5)*0.15,
+      c: colors[Math.floor(Math.random()*colors.length)]
+    }));
+  }
+  function tick(){
+    ctx.clearRect(0,0,w,h);
+    particles.forEach(p=>{
+      p.x += p.vx; p.y += p.vy;
+      if(p.x<0) p.x=w; if(p.x>w) p.x=0;
+      if(p.y<0) p.y=h; if(p.y>h) p.y=0;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle = p.c;
+      ctx.globalAlpha = 0.35;
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(tick);
+  }
+  window.addEventListener('resize', ()=>{ resize(); makeParticles(); });
+  resize(); makeParticles(); tick();
+
+  // ---------- Liquid glass tab bar ----------
+  const tabsWrap = document.getElementById('tabsWrap');
+  const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+  const blob = document.getElementById('tabBlob');
+  const sections = tabBtns.map(b => document.getElementById(b.dataset.target));
+
+  function moveBlob(target){
+    const wrapRect = tabsWrap.getBoundingClientRect();
+    const r = target.getBoundingClientRect();
+    blob.style.width = r.width + 'px';
+    blob.style.transform = `translateX(${r.left - wrapRect.left}px)`;
+  }
+
+  function setActive(btn){
+    tabBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    moveBlob(btn);
+  }
+
+  tabBtns.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const target = document.getElementById(btn.dataset.target);
+      target.scrollIntoView({behavior:'smooth'});
+      setActive(btn);
+    });
+  });
+
+  const observer = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        const idx = sections.indexOf(entry.target);
+        if(idx > -1) setActive(tabBtns[idx]);
+      }
+    });
+  }, { threshold: 0.5 });
+  sections.forEach(s => s && observer.observe(s));
+
+  window.addEventListener('load', ()=> setActive(tabBtns[0]));
+  window.addEventListener('resize', ()=>{
+    const active = document.querySelector('.tab-btn.active');
+    if(active) moveBlob(active);
+  });
+
+  // ---------- Interactive lab simulation ----------
+  const samples = {
+    ink: [
+      { label:'Crimson dye', rf:0.28, color:'#D25C51' },
+      { label:'Amber dye', rf:0.45, color:'#E8A33D' },
+      { label:'Teal dye', rf:0.68, color:'#39B8AE' },
+      { label:'Violet dye', rf:0.85, color:'#8467D6' }
+    ],
+    leaf: [
+      { label:'Chlorophyll b', rf:0.35, color:'#39B8AE' },
+      { label:'Chlorophyll a', rf:0.50, color:'#2F8F86' },
+      { label:'Xanthophyll', rf:0.68, color:'#E8A33D' },
+      { label:'Carotene', rf:0.92, color:'#D25C51' }
+    ],
+    marker: [
+      { label:'Blue component', rf:0.40, color:'#39B8AE' },
+      { label:'Red component', rf:0.62, color:'#D25C51' },
+      { label:'Yellow component', rf:0.80, color:'#E8A33D' }
+    ]
+  };
+
+  const sampleListEl = document.getElementById('sampleList');
+  const labStrip = document.getElementById('labStrip');
+  const labFront = document.getElementById('labFront');
+  const labReadout = document.getElementById('labReadout');
+  const runBtn = document.getElementById('runBtn');
+
+  let currentSample = 'ink';
+  const STRIP_BASE = 30;   // px, matches .lab-baseline bottom
+  const STRIP_TOP = 300;   // px, top travel limit for front (full strip height)
+  const TRAVEL = 260;      // px available for solvent front travel
+
+  function buildStrip(sampleKey){
+    // remove old bands
+    labStrip.querySelectorAll('.lab-band').forEach(el => el.remove());
+    labReadout.innerHTML = '';
+    labFront.style.bottom = STRIP_BASE + 'px';
+
+    samples[sampleKey].forEach((s, i) => {
+      const band = document.createElement('div');
+      band.className = 'lab-band';
+      band.style.background = s.color;
+      band.style.bottom = STRIP_BASE + 'px';
+      band.dataset.rf = s.rf;
+      labStrip.appendChild(band);
+
+      const row = document.createElement('div');
+      row.className = 'readout-row';
+      row.innerHTML = `<span class="readout-dot" style="background:${s.color}"></span>
+                        <span class="readout-label">${s.label}</span>
+                        <span class="readout-val mono" id="rf-${i}">Rf —</span>`;
+      labReadout.appendChild(row);
+    });
+  }
+
+  function runExperiment(){
+    labFront.style.bottom = STRIP_BASE + 'px';
+    document.querySelectorAll('.lab-band').forEach(b => b.style.bottom = STRIP_BASE + 'px');
+    document.querySelectorAll('.readout-val').forEach(v => v.textContent = 'Rf —');
+
+    requestAnimationFrame(()=>{
+      setTimeout(()=>{
+        labFront.style.bottom = (STRIP_BASE + TRAVEL) + 'px';
+        const bands = document.querySelectorAll('.lab-band');
+        bands.forEach((band, i) => {
+          const rf = parseFloat(band.dataset.rf);
+          band.style.bottom = (STRIP_BASE + TRAVEL * rf) + 'px';
+        });
+        setTimeout(()=>{
+          samples[currentSample].forEach((s, i)=>{
+            const el = document.getElementById('rf-' + i);
+            if(el) el.textContent = 'Rf ' + s.rf.toFixed(2);
+          });
+        }, 3300);
+      }, 60);
+    });
+  }
+
+  sampleListEl.querySelectorAll('.sample-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      sampleListEl.querySelectorAll('.sample-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      currentSample = btn.dataset.sample;
+      buildStrip(currentSample);
+    });
+  });
+
+  runBtn.addEventListener('click', runExperiment);
+
+  buildStrip(currentSample);
+</script>
+
+</body>
+</html>
